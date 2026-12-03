@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-papir: #f6f1e9;
+  --color-karton: #ece4d6;
+  --color-tinta: #1f1b16;
+  --color-siva: #6f665b;
+  --color-paprika: #b3401f;
+  --color-paprika-tamna: #8f3117;
+  --color-maslina: #5b6b3a;
+  --color-zlato: #c48a1e;
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--color-papir);
+  color: var(--color-tinta);
+}
+
+body {
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}

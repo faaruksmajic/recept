@@ -112,6 +112,17 @@ export function createPostgresStore(sql: SqlClient): Store {
       );
     },
 
+    async seedDishes(dishes) {
+      // One statement, so a failure leaves no partial list and two first requests at once cannot both insert.
+      await query(
+        `INSERT INTO dishes (id, name, data)
+         SELECT d->>'id', d->>'name', d FROM jsonb_array_elements($1::jsonb) AS d
+         WHERE NOT EXISTS (SELECT 1 FROM dishes)
+         ON CONFLICT (id) DO NOTHING`,
+        [JSON.stringify(dishes)],
+      );
+    },
+
     async addMeal(input) {
       const meal = toMeal(input.id ?? crypto.randomUUID(), input);
       const inserted = first<Meal>(

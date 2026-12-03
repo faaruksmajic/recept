@@ -68,6 +68,8 @@ export interface Store {
   addDish(input: DishInput): Promise<Dish>;
   /** Replaces a dish's fields; null when there is no such dish. Saved meals keep their own copies. */
   updateDish(dish: Dish): Promise<Dish | null>;
+  /** Adds these dishes only when there are no dishes at all, so the user's dishes and edits stay. */
+  seedDishes(dishes: readonly Dish[]): Promise<void>;
 
   /** Adds a meal; when a meal with the given id already exists it is returned unchanged. */
   addMeal(input: MealInput): Promise<Meal>;

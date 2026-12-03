@@ -85,6 +85,11 @@ export function createMemoryStore(): Store {
       return clone(dish);
     },
 
+    async seedDishes(dishes) {
+      if (state.dishes.size > 0) return;
+      for (const dish of dishes) state.dishes.set(dish.id, clone(dish));
+    },
+
     async addMeal(input) {
       const existing = input.id ? state.meals.get(input.id) : undefined;
       if (existing) return clone(existing);

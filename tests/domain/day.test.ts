@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayBounds, dayKeyOf, parseDayKey, suggestMealType, suggestMealTypeForHour, todayKey } from "@/domain/day";
+import { dayBounds, dayKeyOf, instantAt, localTimeOf, parseDayKey, suggestMealType, suggestMealTypeForHour, todayKey } from "@/domain/day";
 
 describe("dayKeyOf", () => {
   it("puts 00:30 in Sarajevo on the new day although UTC is still on the previous one", () => {
@@ -83,5 +83,18 @@ describe("parseDayKey", () => {
     expect(parseDayKey("2026-1-3")).toBeNull();
     expect(parseDayKey("2026-12-03T00:00")).toBeNull();
     expect(parseDayKey(undefined)).toBeNull();
+  });
+});
+
+describe("instantAt and localTimeOf", () => {
+  it("reads a date and wall-clock time in Sarajevo, winter and summer", () => {
+    expect(instantAt("2026-12-02", "13:00").toISOString()).toBe("2026-12-02T12:00:00.000Z");
+    expect(instantAt("2026-07-15", "13:00").toISOString()).toBe("2026-07-15T11:00:00.000Z");
+    expect(instantAt("2026-12-02", "00:15").toISOString()).toBe("2026-12-01T23:15:00.000Z");
+  });
+
+  it("gives the Sarajevo time of an instant as HH:MM", () => {
+    expect(localTimeOf("2026-12-03T17:05:00Z")).toBe("18:05");
+    expect(localTimeOf("2026-07-15T22:30:00Z")).toBe("00:30");
   });
 });

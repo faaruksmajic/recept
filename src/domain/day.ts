@@ -55,6 +55,15 @@ function startOf(day: DayKey): Date {
   return new Date(wallMidnight - offsetAt(guess));
 }
 
+/** The instant of a Sarajevo wall-clock time (`HH:MM`) on the given day. */
+export function instantAt(day: DayKey, time: string): Date {
+  const [y, m, d] = day.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  const wall = Date.UTC(y, m - 1, d, hour, minute);
+  const guess = wall - offsetAt(wall);
+  return new Date(wall - offsetAt(guess));
+}
+
 /** Start (inclusive) and end (exclusive) of a Sarajevo day; 23 or 25 hours long on clock-change days. */
 export function dayBounds(day: DayKey): { start: Date; end: Date } {
   const [y, m, d] = day.split("-").map(Number);
@@ -65,6 +74,12 @@ export function dayBounds(day: DayKey): { start: Date; end: Date } {
 /** Sarajevo hour (0-23) of an instant. */
 export function localHourOf(instant: Date | string): number {
   return localParts(toDate(instant).getTime()).hour;
+}
+
+/** Sarajevo wall-clock time of an instant, `HH:MM`. */
+export function localTimeOf(instant: Date | string): string {
+  const p = localParts(toDate(instant).getTime());
+  return `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
 }
 
 /** Before 11 breakfast, 11-16 lunch, 16-21 dinner, otherwise a snack. */

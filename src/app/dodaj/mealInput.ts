@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { portionValues } from "@/domain/confirm";
-import { instantAt, parseDayKey } from "@/domain/day";
+import { instantAt, parseDayKey, todayKey } from "@/domain/day";
 import { findDishByName } from "@/domain/dishSearch";
 import { MEAL_TYPES, type MealItem } from "@/domain/meal";
 import type { MealInput, Store } from "@/store";
@@ -13,7 +13,8 @@ const amount = z.number().finite().nonnegative();
 
 export const MealFormSchema = z.object({
   id: z.string().min(1).max(100),
-  date: z.string().refine((d) => parseDayKey(d) !== null),
+  // A future day has no page yet, so a meal dated there could not be seen or edited.
+  date: z.string().refine((d) => parseDayKey(d) !== null && d <= todayKey()),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   type: z.enum(MEAL_TYPES),
   items: z

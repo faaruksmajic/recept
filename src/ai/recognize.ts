@@ -49,6 +49,8 @@ export function createClaudeRecognizer(client: MessagesClient): Recognizer {
         return { ok: true, items, usage: message.usage };
       } catch (error) {
         if (error instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, error: "timeout" };
+        // Logged so a lasting failure (bad key, retired model) shows in the server logs; never the photo or text.
+        console.error("meal recognition failed", error instanceof Anthropic.APIError ? { status: error.status, name: error.name } : error);
         return { ok: false, error: "api_error" };
       }
     },

@@ -43,12 +43,17 @@ export function CaptureInput({
   const [text, setText] = useState("");
   const textRef = useRef<HTMLTextAreaElement>(null);
   const busy = status.kind === "recognizing";
+  // One recognition at a time, counted from the moment a photo is picked: a second
+  // result arriving later would replace the confirm screen and the edits made there.
+  const inFlight = useRef(false);
 
   async function recognize(form: FormData) {
     if (!navigator.onLine) {
+      inFlight.current = false;
       setStatus({ kind: "offline" });
       return;
     }
+    inFlight.current = true;
     setStatus({ kind: "recognizing" });
     try {
       const result = await recognizeMealAction(form);
@@ -67,17 +72,22 @@ export function CaptureInput({
       // A failed request is a TypeError from fetch; anything else is a server failure.
       if (!navigator.onLine || error instanceof TypeError) setStatus({ kind: "offline" });
       else setStatus({ kind: "manual", message: MANUAL_MESSAGES.api_error });
+    } finally {
+      inFlight.current = false;
     }
   }
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || inFlight.current) return;
+    inFlight.current = true;
+    setStatus({ kind: "recognizing" });
     let image: Blob;
     try {
       image = await resizeImage(file);
     } catch {
+      inFlight.current = false;
       setStatus({ kind: "typeInstead", message: PHOTO_UNREADABLE });
       textRef.current?.focus();
       return;
@@ -89,6 +99,7 @@ export function CaptureInput({
 
   function onSubmitText(e: React.FormEvent) {
     e.preventDefault();
+    if (inFlight.current) return;
     if (!text.trim()) {
       textRef.current?.focus();
       return;

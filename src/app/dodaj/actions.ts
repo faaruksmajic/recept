@@ -6,6 +6,7 @@ import { getRecognizer } from "@/ai";
 import { MAX_IMAGE_BYTES } from "@/ai/limits";
 import type { ImageMediaType, RecognizeError } from "@/ai/recognize";
 import { requireSession } from "@/auth/session";
+import { dayPath, todayKey } from "@/domain/day";
 import { toSuggestedItems, type SuggestedItem } from "@/domain/suggestion";
 import { getStore } from "@/store";
 import { MealFormSchema, toMealInput, type MealFormInput, type MealFormResult } from "./mealInput";
@@ -45,7 +46,7 @@ export type SaveMealInput = MealFormInput;
 export type SaveMealResult = MealFormResult;
 
 /**
- * Saves a confirmed meal and goes to the home screen. The id comes from the
+ * Saves a confirmed meal and goes to the day it is on. The id comes from the
  * browser, so submitting the same meal again stores it once.
  */
 export async function saveMealAction(input: SaveMealInput): Promise<SaveMealResult> {
@@ -55,8 +56,9 @@ export async function saveMealAction(input: SaveMealInput): Promise<SaveMealResu
   const meal = parsed.data;
   const store = getStore();
 
-  if (!(await store.getMeal(meal.id))) await store.addMeal(await toMealInput(store, meal));
+  const saved = (await store.getMeal(meal.id)) ?? (await store.addMeal(await toMealInput(store, meal)));
 
   revalidatePath("/");
-  redirect("/");
+  revalidatePath("/dan/[datum]", "page");
+  redirect(dayPath(saved.day, todayKey()));
 }

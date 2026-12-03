@@ -40,6 +40,9 @@ describe("saveMealAction", () => {
     vi.stubEnv("DOMACA_STORE", "memory");
     vi.stubEnv("AUTH_DEV_BYPASS", "1");
     redirect.mockClear();
+    // "Today" is the day the test meals are on, unless a test says otherwise.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-02T15:00:00Z"));
     const { resetMemoryStore } = await import("@/store/memory");
     resetMemoryStore();
   });
@@ -83,6 +86,7 @@ describe("saveMealAction", () => {
   });
 
   it("puts a lunch moved from 18:00 to 13:00 on that day at 13:00 Sarajevo time", async () => {
+    vi.setSystemTime(new Date("2026-12-03T17:00:00Z"));
     const { store } = await load();
     await save(meal({ date: "2026-12-03", time: "13:00", type: "rucak" }));
     const [saved] = await store.listMealsForDay("2026-12-03");
@@ -117,5 +121,21 @@ describe("saveMealAction", () => {
     expect(await save(meal({ date: "2026-02-30" }))).toEqual({ error: expect.any(String) });
     expect(redirect).not.toHaveBeenCalled();
     expect(await store.listMealsForDay("2026-12-02")).toEqual([]);
+  });
+
+  it("returns to the earlier day the meal was added for, so the saved meal is on screen", async () => {
+    const { store } = await load();
+    expect(await save(meal({ date: "2026-12-01", items: [{ ...tufahija, saveToBase: false }] }))).toBe(
+      "NEXT_REDIRECT /dan/2026-12-01",
+    );
+    expect(await store.listMealsForDay("2026-12-01")).toHaveLength(1);
+  });
+
+  it("rejects a meal dated after today, storing nothing", async () => {
+    const { store } = await load();
+    const result = await save(meal({ date: "2026-12-03" }));
+    expect(result).toEqual({ error: expect.any(String) });
+    expect(await store.listMealsForDay("2026-12-03")).toEqual([]);
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

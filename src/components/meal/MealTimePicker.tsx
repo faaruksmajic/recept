@@ -1,6 +1,7 @@
 "use client";
 
 import { changeMealTime, changeMealType, MEAL_TYPE_LABELS, type MealTime } from "@/domain/confirm";
+import { todayKey } from "@/domain/day";
 import { MEAL_TYPES } from "@/domain/meal";
 import { inputClass } from "./styles";
 
@@ -14,6 +15,7 @@ export function MealTimePicker({ value, onChange }: { value: MealTime; onChange:
           <input
             type="date"
             required
+            max={todayKey()}
             value={value.date}
             onChange={(e) => e.target.value && onChange({ ...value, date: e.target.value })}
             className={`mt-1.5 ${inputClass}`}

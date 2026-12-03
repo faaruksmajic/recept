@@ -4,10 +4,13 @@ import { parseEnv } from "@/env";
 const auth = { AUTH_SECRET: "x".repeat(32), APP_PASSWORD: "lozinka123" };
 
 describe("parseEnv", () => {
-  it("names a missing ANTHROPIC_API_KEY in production", () => {
-    expect(() =>
-      parseEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://db", ...auth }),
-    ).toThrow(/ANTHROPIC_API_KEY/);
+  it("starts in production without ANTHROPIC_API_KEY, so the app runs with manual entry only", () => {
+    expect(parseEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://db", ...auth })).toEqual({
+      store: "postgres",
+      devBypass: false,
+      DATABASE_URL: "postgres://db",
+      ...auth,
+    });
   });
 
   it("loads without database, password or API key for local dev with the bypass and memory store", () => {
@@ -23,7 +26,7 @@ describe("parseEnv", () => {
 
   it("ignores the auth bypass in production", () => {
     expect(() =>
-      parseEnv({ NODE_ENV: "production", AUTH_DEV_BYPASS: "1", DATABASE_URL: "postgres://db", ANTHROPIC_API_KEY: "k" }),
+      parseEnv({ NODE_ENV: "production", AUTH_DEV_BYPASS: "1", DATABASE_URL: "postgres://db" }),
     ).toThrow(/AUTH_SECRET/);
   });
 

@@ -55,11 +55,11 @@ export function parseEnv(raw: RawEnv = process.env): AppEnv {
 
   const url = databaseUrl(raw);
   if (!url) missing.push("DATABASE_URL");
+  // Optional: without it the app runs and meal recognition reports itself unavailable.
   const apiKey = raw.ANTHROPIC_API_KEY?.trim() || undefined;
-  if (!apiKey) missing.push("ANTHROPIC_API_KEY");
 
   if (missing.length > 0) throw new Error(`Invalid environment: ${missing.join(", ")}`);
-  return { store: "postgres", devBypass, DATABASE_URL: url, ANTHROPIC_API_KEY: apiKey, ...auth };
+  return { store: "postgres", devBypass, DATABASE_URL: url, ...(apiKey ? { ANTHROPIC_API_KEY: apiKey } : {}), ...auth };
 }
 
 let cached: AppEnv | undefined;

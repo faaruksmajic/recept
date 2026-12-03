@@ -10,7 +10,7 @@ export const RECOGNITION_MODEL = "claude-opus-5-5";
 export type ImageMediaType = "image/jpeg" | "image/png" | "image/webp";
 export type RecognizeInput = { text: string } | { imageBase64: string; mediaType: ImageMediaType };
 
-export type RecognizeError = "refused" | "empty" | "timeout" | "api_error";
+export type RecognizeError = "refused" | "empty" | "timeout" | "api_error" | "unavailable";
 export type RecognizeResult =
   | { ok: true; items: RecognizedItem[]; usage?: { input_tokens: number; output_tokens: number } }
   | { ok: false; error: RecognizeError };
@@ -101,4 +101,9 @@ export function createFakeRecognizer(): Recognizer {
       return items.length > 0 ? { ok: true, items } : { ok: false, error: "empty" };
     },
   };
+}
+
+/** Used when no AI access is configured: every attempt points the user to the manual list. */
+export function createUnavailableRecognizer(): Recognizer {
+  return { recognize: async () => ({ ok: false, error: "unavailable" }) };
 }

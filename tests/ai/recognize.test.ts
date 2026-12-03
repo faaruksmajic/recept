@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createClaudeRecognizer, createFakeRecognizer, type MessagesClient } from "@/ai/recognize";
 import { SEED_DISHES } from "@/data/dishes";
 
@@ -66,5 +66,20 @@ describe("fake recognizer", () => {
 
   it("returns empty for 'ništa'", async () => {
     expect(await createFakeRecognizer().recognize({ text: "ništa" }, SEED_DISHES)).toEqual({ ok: false, error: "empty" });
+  });
+});
+
+describe("getRecognizer", () => {
+  it("reports recognition as unavailable in production without an API key, never faking results", async () => {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DOMACA_STORE", "");
+    vi.stubEnv("DATABASE_URL", "postgres://db");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("AUTH_SECRET", "s".repeat(32));
+    vi.stubEnv("APP_PASSWORD", "lozinka123");
+    const { getRecognizer } = await import("@/ai");
+    expect(await getRecognizer().recognize({ text: "grah" }, SEED_DISHES)).toEqual({ ok: false, error: "unavailable" });
+    vi.unstubAllEnvs();
   });
 });

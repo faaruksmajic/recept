@@ -15,3 +15,9 @@ export function getRecognizer(): Recognizer {
   else cached = createUnavailableRecognizer();
   return cached;
 }
+
+/** Whether a photo or sentence can be recognized; when not, adding a meal starts at the dish list. */
+export function isRecognitionAvailable(): boolean {
+  const e = env();
+  return e.store === "memory" || Boolean(e.ANTHROPIC_API_KEY);
+}

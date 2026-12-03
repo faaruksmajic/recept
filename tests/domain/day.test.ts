@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayBounds, dayKeyOf, instantAt, localTimeOf, parseDayKey, suggestMealType, suggestMealTypeForHour, todayKey } from "@/domain/day";
+import { addDays, dayBounds, dayKeyOf, dayLabel, dayPath, instantAt, localTimeOf, parseDayKey, suggestMealType, suggestMealTypeForHour, todayKey } from "@/domain/day";
 
 describe("dayKeyOf", () => {
   it("puts 00:30 in Sarajevo on the new day although UTC is still on the previous one", () => {
@@ -96,5 +96,40 @@ describe("instantAt and localTimeOf", () => {
   it("gives the Sarajevo time of an instant as HH:MM", () => {
     expect(localTimeOf("2026-12-03T17:05:00Z")).toBe("18:05");
     expect(localTimeOf("2026-07-15T22:30:00Z")).toBe("00:30");
+  });
+});
+
+describe("addDays", () => {
+  it("moves across month and year ends", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("keeps whole days across a clock change", () => {
+    expect(addDays("2026-03-28", 1)).toBe("2026-03-29");
+    expect(addDays("2026-03-29", 1)).toBe("2026-03-30");
+  });
+});
+
+describe("dayLabel", () => {
+  it("says Danas and Jučer for today and yesterday", () => {
+    expect(dayLabel("2026-12-03", "2026-12-03")).toBe("Danas");
+    expect(dayLabel("2026-12-02", "2026-12-03")).toBe("Jučer");
+  });
+
+  it("names other days with the Bosnian weekday and month", () => {
+    expect(dayLabel("2026-12-01", "2026-12-03")).toBe("utorak, 1. decembar");
+    expect(dayLabel("2026-08-16", "2026-12-03")).toBe("nedjelja, 16. august");
+  });
+
+  it("adds the year for a day in another year", () => {
+    expect(dayLabel("2025-12-31", "2026-12-03")).toBe("srijeda, 31. decembar 2025.");
+  });
+});
+
+describe("dayPath", () => {
+  it("is the home screen for today and the day's page otherwise", () => {
+    expect(dayPath("2026-12-03", "2026-12-03")).toBe("/");
+    expect(dayPath("2026-11-30", "2026-12-03")).toBe("/dan/2026-11-30");
   });
 });

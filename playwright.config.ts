@@ -6,8 +6,10 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.E2E_PORT ?? 3200);
 const baseURL = `http://localhost:${port}`;
 
+// All spec files share that one server and its in-memory data, so they run one at a time.
 export default defineConfig({
   testDir: "tests/e2e",
+  workers: 1,
   use: { baseURL, ...devices["iPhone 13"], browserName: "chromium" },
   webServer: {
     command: `npx next dev -p ${port}`,

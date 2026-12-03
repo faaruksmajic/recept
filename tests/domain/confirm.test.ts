@@ -3,11 +3,13 @@ import {
   changeMealTime,
   changeMealType,
   draftFromSuggestion,
+  draftsFromMeal,
   draftTotal,
   formatGrams,
   formatKcal,
   initialMealTime,
   itemValues,
+  mealTimeOfMeal,
   parseQuantity,
   withQuantity,
 } from "@/domain/confirm";
@@ -77,5 +79,32 @@ describe("meal time and type", () => {
 
     const picked = changeMealType(at13, "uzina");
     expect(changeMealTime(picked, "08:00")).toMatchObject({ time: "08:00", type: "uzina", typeChosen: true });
+  });
+});
+
+describe("editing a saved meal", () => {
+  const saved = {
+    id: "m1",
+    eatenAt: "2026-12-02T17:45:00.000Z",
+    day: "2026-12-02",
+    type: "uzina" as const,
+    items: [
+      { dishId: "hljeb", name: "Hljeb", unit: "kriška", quantity: 2, kcal: 160, protein: 5.4, carbs: 30, fat: 1.2 },
+      { dishId: null, name: "Tufahija", unit: "komad", quantity: 0.5, kcal: 150, protein: 2, carbs: 22.5, fat: 5.5 },
+    ],
+  };
+
+  it("starts from the stored copies, per unit, so a new portion scales them", () => {
+    const [hljeb, tufahija] = draftsFromMeal(saved);
+    expect(hljeb).toMatchObject({ dishId: "hljeb", quantity: 2, perUnit: { kcal: 80, protein: 2.7, carbs: 15, fat: 0.6 }, inBase: true });
+    expect(itemValues(withQuantity(hljeb, 3))).toEqual({ kcal: 240, protein: 8.1, carbs: 45, fat: 1.8 });
+    expect(tufahija).toMatchObject({ dishId: null, quantity: 0.5, perUnit: { kcal: 300, protein: 4, carbs: 45, fat: 11 }, inBase: false, saveToBase: false });
+    expect(draftTotal(draftsFromMeal(saved))).toEqual({ kcal: 310, protein: 7.4, carbs: 52.5, fat: 6.7 });
+  });
+
+  it("keeps the meal's day, Sarajevo time and the type as chosen", () => {
+    const when = mealTimeOfMeal(saved);
+    expect(when).toEqual({ date: "2026-12-02", time: "18:45", type: "uzina", typeChosen: true });
+    expect(changeMealTime(when, "13:00").type).toBe("uzina");
   });
 });

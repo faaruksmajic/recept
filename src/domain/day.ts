@@ -101,3 +101,27 @@ export function parseDayKey(value: string | null | undefined): DayKey | null {
   const date = new Date(Date.UTC(y, m - 1, d));
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? value : null;
 }
+
+/** The calendar day `days` after (or before, when negative) the given one. */
+export function addDays(day: DayKey, days: number): DayKey {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+const WEEKDAYS = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
+const MONTHS = ["januar", "februar", "mart", "april", "maj", "juni", "juli", "august", "septembar", "oktobar", "novembar", "decembar"];
+
+/** "Danas", "Jučer", otherwise e.g. "srijeda, 2. decembar", with the year when it is not this year's. */
+export function dayLabel(day: DayKey, today: DayKey): string {
+  if (day === today) return "Danas";
+  if (day === addDays(today, -1)) return "Jučer";
+  const [y, m, d] = day.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const year = day.slice(0, 4) === today.slice(0, 4) ? "" : ` ${y}.`;
+  return `${weekday}, ${d}. ${MONTHS[m - 1]}${year}`;
+}
+
+/** Where a day is shown: the home screen for today, its own page otherwise. */
+export function dayPath(day: DayKey, today: DayKey): string {
+  return day === today ? "/" : `/dan/${day}`;
+}

@@ -7,11 +7,16 @@ import type { SuggestedItem } from "@/domain/suggestion";
 import type { Dish } from "@/store/types";
 import { CaptureInput } from "./CaptureInput";
 import { ConfirmItems } from "./ConfirmItems";
+import { ManualPicker } from "./ManualPicker";
+import { cardClass } from "./styles";
 
 type Step = { kind: "capture" } | { kind: "confirm"; items: DraftItem[]; time: MealTime; mealId: string };
 
-/** Photo or sentence first, the dish list when that fails, then the confirm screen. */
-export function AddMealFlow({ dishes, day }: { dishes: Dish[]; day: DayKey | null }) {
+/**
+ * Photo or sentence first, the dish list when that fails, then the confirm
+ * screen. Without recognition (no AI key yet) it starts at the dish list.
+ */
+export function AddMealFlow({ dishes, day, recognitionAvailable }: { dishes: Dish[]; day: DayKey | null; recognitionAvailable: boolean }) {
   const [step, setStep] = useState<Step>({ kind: "capture" });
 
   // The meal id is made once per confirm screen, so submitting it again stores one meal.
@@ -30,6 +35,17 @@ export function AddMealFlow({ dishes, day }: { dishes: Dish[]; day: DayKey | nul
         mealId={step.mealId}
         onCancel={() => setStep({ kind: "capture" })}
         />
+      </>
+    );
+  }
+
+  if (!recognitionAvailable) {
+    return (
+      <>
+        <p className="mb-4 text-siva">Prepoznavanje slikom još nije uključeno — izaberi jela s liste.</p>
+        <section className={cardClass}>
+          <ManualPicker dishes={dishes} onPick={(dish) => confirm([draftFromDish(dish, crypto.randomUUID())])} />
+        </section>
       </>
     );
   }

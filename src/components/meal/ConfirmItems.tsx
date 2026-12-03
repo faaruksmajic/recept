@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { saveMealAction } from "@/app/dodaj/actions";
+import type { MealFormInput, MealFormResult } from "@/app/dodaj/mealInput";
 import {
   draftFromDish,
   draftTotal,
@@ -134,7 +135,8 @@ function ItemCard({
 /**
  * The confirm screen: portions, swapping, removing and adding items, the time
  * and type, and a live total. `mealId` is fixed for this screen, so a repeated
- * submit stores the meal once.
+ * submit stores the meal once. Adding saves a new meal; editing passes its own
+ * `submit` and a `footer` (the delete button).
  */
 export function ConfirmItems({
   initialItems,
@@ -142,12 +144,16 @@ export function ConfirmItems({
   dishes,
   mealId,
   onCancel,
+  submit = saveMealAction,
+  footer,
 }: {
   initialItems: DraftItem[];
   initialTime: MealTime;
   dishes: readonly Dish[];
   mealId: string;
   onCancel: () => void;
+  submit?: (input: MealFormInput) => Promise<MealFormResult>;
+  footer?: ReactNode;
 }) {
   const [items, setItems] = useState(initialItems);
   const [when, setWhen] = useState(initialTime);
@@ -173,7 +179,7 @@ export function ConfirmItems({
     setError(null);
     startSaving(async () => {
       try {
-        const result = await saveMealAction({
+        const result = await submit({
           id: mealId,
           date: when.date,
           time: when.time,
@@ -238,6 +244,7 @@ export function ConfirmItems({
       <button type="button" onClick={onCancel} className="mt-4 min-h-11 w-full text-sm font-semibold text-siva">
         Odustani
       </button>
+      {footer}
 
       <div className="fixed inset-x-0 bottom-0 border-t border-siva/20 bg-papir/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         <div className="mx-auto w-full max-w-md px-4">
@@ -248,7 +255,9 @@ export function ConfirmItems({
           )}
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-lg font-semibold text-tinta">{formatKcal(total.kcal)} kcal</p>
+              <p className="text-lg font-semibold text-tinta">
+                <span data-testid="ukupno-kcal">{formatKcal(total.kcal)}</span> kcal
+              </p>
               <p className="truncate text-xs text-siva">
                 P {formatGrams(total.protein)} g · U {formatGrams(total.carbs)} g · M {formatGrams(total.fat)} g
               </p>

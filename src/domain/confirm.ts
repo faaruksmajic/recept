@@ -4,7 +4,7 @@
  * the value calculation when it saves.
  */
 import { localHourOf, localTimeOf, suggestMealTypeForHour, todayKey } from "./day";
-import { MACRO_KEYS, type DayKey, type Macros, type MealType } from "./meal";
+import { MACRO_KEYS, type DayKey, type Macros, type Meal, type MealType } from "./meal";
 import type { SuggestedItem } from "./suggestion";
 import type { Dish } from "@/store/types";
 
@@ -108,4 +108,31 @@ export function changeMealTime(when: MealTime, time: string): MealTime {
 
 export function changeMealType(when: MealTime, type: MealType): MealTime {
   return { ...when, type, typeChosen: true };
+}
+
+/**
+ * A saved meal back on the confirm screen. Its items hold copies for the whole
+ * portion, so the per-unit values are those copies divided by the quantity and
+ * a new portion scales them; the dish list is not read again.
+ */
+export function draftsFromMeal(meal: Meal): DraftItem[] {
+  return meal.items.map((item, index) => {
+    const perUnit = {} as Macros;
+    for (const key of MACRO_KEYS) perUnit[key] = item[key] / item.quantity;
+    return {
+      key: `${meal.id}-${index}`,
+      dishId: item.dishId ?? null,
+      name: item.name,
+      unit: item.unit,
+      quantity: item.quantity,
+      perUnit,
+      inBase: Boolean(item.dishId),
+      saveToBase: false,
+    };
+  });
+}
+
+/** A saved meal's Sarajevo day and time; its type counts as chosen, so a time change keeps it. */
+export function mealTimeOfMeal(meal: Meal): MealTime {
+  return { date: meal.day, time: localTimeOf(meal.eatenAt), type: meal.type, typeChosen: true };
 }
